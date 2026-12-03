@@ -43,8 +43,8 @@
 
 extern gboolean UseGui;
 extern int StatesC;
-char cfgfile[MAXPATHLEN];	/* ADB Comment this out - make a local var, or at least use gchar funcs */
-char cfgfile_basename[MAXPATHLEN];	/* ADB Comment this out - make a local var, or at least use gchar funcs */
+extern char     cfgfile[PATH_MAX];
+extern char     cfgfile_basename[PATH_MAX];
 
 int LoadConfig();
 void SaveConfig();

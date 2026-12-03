@@ -42,6 +42,9 @@
 
 #include <X11/extensions/XTest.h>
 
+char    cfgfile[PATH_MAX];
+char    cfgfile_basename[PATH_MAX];
+
 enum {
 	RUN = 0,
 	RUN_CD,

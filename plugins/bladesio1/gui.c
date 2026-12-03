@@ -38,6 +38,8 @@
 #include "cfg.c"
 #include "sio1.h"
 
+Settings    settings;
+
 /***************************************************************************/
 
 #define MAXINTERFACES 16

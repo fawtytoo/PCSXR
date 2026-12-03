@@ -16,6 +16,22 @@ extern int errno;
 
 #include "dfnet.h"
 
+struct timeval      tm;
+
+int         sock;
+char        *PadSendData;
+char        *PadRecvData;
+char        PadSendSize;
+char        PadRecvSize;
+char        PadSize[2];
+int         PadCount;
+int         PadCountMax;
+int         PadInit;
+int         Ping;
+volatile int    WaitCancel;
+fd_set      rset;
+fd_set      wset;
+
 const unsigned char version  = 2;    // NET library v2
 const unsigned char revision = 0;
 const unsigned char build    = 3;    // increase that with each version

@@ -31,8 +31,6 @@
 
 static const char configName[] = "bladesio1.cfg";
 
-Settings settings;
-
 /***************************************************************************/
 
 void settingsRead() {
