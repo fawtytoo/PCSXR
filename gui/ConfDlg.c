@@ -33,9 +33,7 @@
 
 #include "../libpcsxcore/plugins.h"
 
-static void OnBiosPath_Changed(GtkWidget *wdg, gpointer data);
 static void OnConf_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data);
-static void OnPluginPath_Changed(GtkWidget *wdg, gpointer data);
 static void OnConfConf_Pad1About(GtkWidget *widget, gpointer user_data);
 static void OnConfConf_Pad2About(GtkWidget *widget, gpointer user_data);
 static void OnConfConf_Pad1Conf(GtkWidget *widget, gpointer user_data);
@@ -96,8 +94,6 @@ void ConfigurePlugins() {
 
 	GtkWidget *widget;
 
-	gchar *path;
-
 	UpdatePluginsBIOS();
 
 	builder = gtk_builder_new();
@@ -112,20 +108,6 @@ void ConfigurePlugins() {
 	
 	gtk_window_set_title(GTK_WINDOW(ConfDlg), _("Configure PCSXR"));
 	gtk_widget_show (ConfDlg);
-
-	/* Set the paths in the file choosers to be based on the saved configurations */
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "GtkFileChooser_Bios"));
-	gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (widget), Config.BiosDir);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "GtkFileChooser_Plugin"));
-	gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (widget), Config.PluginsDir);
-
-	if (strlen(Config.PluginsDir) == 0) {
-		if((path = gtk_file_chooser_get_current_folder (GTK_FILE_CHOOSER (widget))) != NULL) {
-			strcpy(Config.PluginsDir, path);
-			g_free(path);
-		}
-	}
 
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfGpu"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
@@ -185,13 +167,6 @@ void ConfigurePlugins() {
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(on_about_plugin), (gpointer) PSE_LT_SIO1, NULL, G_CONNECT_AFTER);
 #endif
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "GtkFileChooser_Bios"));
-	g_signal_connect_data(G_OBJECT(widget), "current_folder_changed",
-			G_CALLBACK(OnBiosPath_Changed), builder, NULL, G_CONNECT_AFTER);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "GtkFileChooser_Plugin"));
-	g_signal_connect_data(G_OBJECT(widget), "current_folder_changed",
-			G_CALLBACK(OnPluginPath_Changed), builder, NULL, G_CONNECT_AFTER);
 
 	g_signal_connect_data(G_OBJECT(ConfDlg), "response",
 			G_CALLBACK(OnConf_Clicked), builder, (GClosureNotify)g_object_unref, G_CONNECT_AFTER);
@@ -388,7 +363,7 @@ static int all_config_set() {
  \
 	GetComboText(confs.Combo, confs.plist, plugin); \
 	if (strlen(plugin) > 0) { \
-		filename = g_build_filename (getenv("HOME"), PLUGINS_DIR, plugin, NULL); \
+		filename = g_build_filename(Config.PluginsDir, plugin, NULL); \
 		/*printf("Configuring plugin %s\n", filename);*/ \
 		drv = SysLoadLibrary(filename); \
 		if (drv == NULL) {printf("Error with file %s\n", filename);return; } \
@@ -476,38 +451,6 @@ static void OnNet_About(GtkWidget *widget, gpointer user_data) {
 	ConfPlugin(NETabout, NetConfS, Config.Net, "NETabout", NetDlg);
 }
 
-static void OnPluginPath_Changed(GtkWidget *wdg, gpointer data) {
-	gchar *path;
-
-	path = gtk_file_chooser_get_current_folder (GTK_FILE_CHOOSER (wdg));
-	GSList * l = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER (wdg));
-	//printf(("%s and %s\n"), path, l->data);
-
-    if (l) path = l->data;
-	strcpy(Config.PluginsDir, path);
-
-    UpdatePluginsBIOS();
-	UpdatePluginsBIOS_UpdateGUI(data);
-
-	g_free(path);
-}
-
-static void OnBiosPath_Changed(GtkWidget *wdg, gpointer data) {
-	gchar *foldername;
-
-	foldername = gtk_file_chooser_get_current_folder (GTK_FILE_CHOOSER (wdg));
-	GSList * l = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER (wdg));
-	//printf(("%s and %s\n"), foldername, l->data);
-
-	if (l) foldername = l->data;
-	strcpy(Config.BiosDir, foldername);
-
-	UpdatePluginsBIOS();
-	UpdatePluginsBIOS_UpdateGUI(data);
-
-	g_free(foldername);
-}
-
 void OnConf_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data) {
 	GetComboText(GpuConfS.Combo, GpuConfS.plist, Config.Gpu);
 	GetComboText(SpuConfS.Combo, SpuConfS.plist, Config.Spu);
@@ -585,7 +528,7 @@ int plugin_is_available(gchar *plugin) {
 	gchar *pluginfile;
 	struct stat stbuf;
 
-	pluginfile = g_strconcat(getenv("HOME"), PLUGINS_DIR, plugin, NULL);
+	pluginfile = g_strconcat(Config.PluginsDir, plugin, NULL);
 
 	if (stat(pluginfile, &stbuf) == -1)
 		retval = FALSE;

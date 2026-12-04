@@ -313,7 +313,7 @@ static void OnCheatListDlg_OpenClicked(GtkWidget *widget, gpointer user_data) {
 		NULL, GTK_FILE_CHOOSER_ACTION_OPEN, "_Cancel", GTK_RESPONSE_CANCEL,
 		"_OK", GTK_RESPONSE_OK, NULL);
 
-	filename = g_build_filename(getenv("HOME"), CHEATS_DIR, NULL);
+	filename = g_build_filename(curWorkDir, CHEATS_DIR, NULL);
 	gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (chooser), filename);
 	//gtk_file_chooser_select_filename(GTK_FILE_CHOOSER(chooser), filename);
 	g_free(filename);
@@ -357,7 +357,7 @@ static void OnCheatListDlg_SaveClicked(GtkWidget *widget, gpointer user_data) {
 		NULL, GTK_FILE_CHOOSER_ACTION_SAVE, "_Cancel", GTK_RESPONSE_CANCEL,
 		"_OK", GTK_RESPONSE_OK, NULL);
 
-	filename = g_build_filename(getenv("HOME"), CHEATS_DIR, NULL);
+	filename = g_build_filename(curWorkDir, CHEATS_DIR, NULL);
 	gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(chooser), filename);
 
 	// Use game code as default filename, otherwise remember what user selected

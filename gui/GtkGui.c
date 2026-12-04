@@ -238,7 +238,7 @@ gchar* get_state_filename(int i) {
 	} else {
 		sprintf(SStateFile, "%.32s-%.9s.%3.3d", trimlabel, CdromId, i);
 	}
-	state_filename = g_build_filename (getenv("HOME"), STATES_DIR, SStateFile, NULL);
+	state_filename = g_build_filename(curWorkDir, STATES_DIR, SStateFile, NULL);
 
 	g_free(trimlabel);
 
@@ -309,7 +309,7 @@ int UpdateMenuSlots() {
 void autoloadCheats() {
 	ClearAllCheats();
 	gchar *chtfile = get_cdrom_label_id(dot_extension_cht);
-	gchar *defaultChtFilePath = g_build_filename (getenv("HOME"), CHEATS_DIR, chtfile, NULL);
+	gchar *defaultChtFilePath = g_build_filename(curWorkDir, CHEATS_DIR, chtfile, NULL);
 	LoadCheats(defaultChtFilePath); // file existence/access check in LoadCheats()
 	g_free(defaultChtFilePath);
 	g_free(chtfile);
@@ -598,7 +598,7 @@ void OnFile_RunExe() {
 		gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (file_chooser), allfilter);
 
 		// Set this to the config object and retain it - maybe LastUsedDir
-		gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file_chooser), getenv("HOME"));
+		gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file_chooser), curWorkDir);
 
 		if (gtk_dialog_run(GTK_DIALOG(file_chooser)) == GTK_RESPONSE_ACCEPT) {
 			gchar *file;
@@ -723,7 +723,7 @@ static gchar *Open_Iso_Proc() {
 	if (stat(Config.IsoImgDir, &sb) == 0 && S_ISDIR(sb.st_mode)) {
 		strcpy(current_folder, Config.IsoImgDir);
 	} else if (strlen(Config.IsoImgDir) <= 0) {
-		strcpy(current_folder, getenv("HOME"));
+		strcpy(current_folder, curWorkDir);
 	} else {
 		/* Using static (recent) PATH */
 	}
@@ -940,17 +940,14 @@ void OnFile_Exit() {
 	struct dirent *ent;
 	void *Handle;
 	gchar *plugin = NULL;
-	gchar *dotdir;
-
-	dotdir = g_build_filename(getenv("HOME"), PLUGINS_DIR, NULL);
 
 	// with this the problem with plugins that are linked with the pthread
 	// library is solved
 
-	dir = opendir(dotdir);
+	dir = opendir(Config.PluginsDir);
 	if (dir != NULL) {
 		while ((ent = readdir(dir)) != NULL) {
-			plugin = g_build_filename(dotdir, ent->d_name, NULL);
+			plugin = g_build_filename(Config.PluginsDir, ent->d_name, NULL);
 
 			if (strstr(plugin, ".so") == NULL && strstr(plugin, ".dylib") == NULL)
 				continue;
@@ -961,7 +958,6 @@ void OnFile_Exit() {
 			g_free(plugin);
 		}
 	}
-	g_free(dotdir);
 
 	bind_textdomain_codeset(PACKAGE_NAME, "");
 	if (UseGui)
@@ -1086,7 +1082,7 @@ void on_states_load_other() {
 	GtkWidget *file_chooser;
 	gchar *SStateFile;
 
-	SStateFile = g_strconcat(getenv("HOME"), STATES_DIR, NULL);
+	SStateFile = g_strconcat(curWorkDir, STATES_DIR, NULL);
 
 	file_chooser = gtk_file_chooser_dialog_new(_("Select State File"), NULL, GTK_FILE_CHOOSER_ACTION_OPEN,
 		"_Cancel", GTK_RESPONSE_CANCEL,
@@ -1114,7 +1110,7 @@ void on_states_save_other() {
 	GtkWidget *file_chooser;
 	gchar *SStateFile;
 
-	SStateFile = g_strconcat (getenv("HOME"), STATES_DIR, NULL);
+	SStateFile = g_strconcat(curWorkDir, STATES_DIR, NULL);
 
 	file_chooser = gtk_file_chooser_dialog_new(_("Select State File"),
 			NULL, GTK_FILE_CHOOSER_ACTION_SAVE,

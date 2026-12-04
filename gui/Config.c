@@ -78,15 +78,7 @@ int LoadConfig(PcsxConfig *Conf) {
 	char *data;
 
 	/* TODO local var called cfgfile */
-
-	// Ryan says: use dotdir, dotdir is GOOD
-	// No giant homedir names
-	strncpy(cfgfile, getenv("HOME"), 200);
-	strcat(cfgfile, PCSXR_DOT_DIR);
-
-	// proceed to load the cfg file
-	// append its name
-	strcat(cfgfile, cfgfile_basename);
+    sprintf(cfgfile, "%s/%s", curWorkDir, cfgfile_basename);
 
 	// file is  now ~/.pcsxr/pcsxr.cfg (or whatever cfgfile_basename is)
 	if (stat(cfgfile, &buf) == -1) {
@@ -125,8 +117,6 @@ int LoadConfig(PcsxConfig *Conf) {
 	GetValue(data, "Net",  Config.Net);
 	GetValue(data, "Mcd1", Config.Mcd1);
 	GetValue(data, "Mcd2", Config.Mcd2);
-	GetValue(data, "BiosDir",    Config.BiosDir);
-	GetValue(data, "PluginsDir",    Config.PluginsDir);
 	GetValue(data, "IsoImgDir",  Config.IsoImgDir);
 
 	Config.Xa      = GetValueb(data, "Xa");
@@ -183,8 +173,6 @@ void SaveConfig() {
 	SetValue("Pad2", Config.Pad2);
 	SetValue("Mcd1", Config.Mcd1);
 	SetValue("Mcd2", Config.Mcd2);
-	SetValue("BiosDir",    Config.BiosDir);
-	SetValue("PluginsDir",    Config.PluginsDir);
 	SetValue("IsoImgDir",  Config.IsoImgDir);
 
 	SetValueb("Xa",      Config.Xa);

@@ -720,13 +720,13 @@ void OnConf_Mcds() {
 
 	// Assign default memory cards
 	if (!strlen(Config.Mcd1)) {
-		str = g_strconcat(getenv("HOME"), DEFAULT_MEM_CARD_1, NULL);
+		str = g_strconcat(curWorkDir, DEFAULT_MEM_CARD_1, NULL);
 		strcpy(Config.Mcd1, str);
 		g_free(str);
 	}
 
 	if (!strlen(Config.Mcd2)) {
-		str = g_strconcat(getenv("HOME"), DEFAULT_MEM_CARD_2, NULL);
+		str = g_strconcat(curWorkDir, DEFAULT_MEM_CARD_2, NULL);
 		strcpy(Config.Mcd2, str);
 		g_free(str);
 	}

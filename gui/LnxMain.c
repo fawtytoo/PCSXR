@@ -42,6 +42,8 @@
 
 #include <X11/extensions/XTest.h>
 
+char    curWorkDir[PATH_MAX];
+
 char    cfgfile[PATH_MAX];
 char    cfgfile_basename[PATH_MAX];
 
@@ -56,7 +58,7 @@ static void CreateMemcard(char *filename, char *conf_mcd) {
 	gchar *mcd;
 	struct stat buf;
 
-	mcd = g_build_filename(getenv("HOME"), MEMCARD_DIR, filename, NULL);
+	mcd = g_build_filename(curWorkDir, MEMCARD_DIR, filename, NULL);
 
 	strcpy(conf_mcd, mcd);
 
@@ -74,192 +76,19 @@ static void CreateHomeConfigDir(char *directory) {
 	struct stat buf;
 
 	if (stat(directory, &buf) == -1) {
-		gchar *dir_name = g_build_filename (getenv("HOME"), directory, NULL);
+		gchar *dir_name = g_build_filename(curWorkDir, directory, NULL);
 		mkdir(dir_name, S_IRWXU | S_IRWXG);
 		g_free (dir_name);
 	}
 }
 
 static void CheckSubDir() {
-	// make sure that ~/.pcsxr exists
-	CreateHomeConfigDir(PCSXR_DOT_DIR);
-
 	CreateHomeConfigDir(BIOS_DIR);
 	CreateHomeConfigDir(MEMCARD_DIR);
 	CreateHomeConfigDir(STATES_DIR);
 	CreateHomeConfigDir(PLUGINS_DIR);
-	CreateHomeConfigDir(PLUGINS_CFG_DIR);
 	CreateHomeConfigDir(CHEATS_DIR);
 	CreateHomeConfigDir(PATCHES_DIR);
-}
-
-static void ScanPlugins(gchar* scandir) {
-	// scan for plugins and configuration tools
-	DIR *dir;
-	struct dirent *ent;
-
-	gchar *linkname;
-	gchar *filename;
-
-	/* Any plugins found will be symlinked to the following directory */
-	dir = opendir(scandir);
-	if (dir != NULL) {
-		while ((ent = readdir(dir)) != NULL) {
-			filename = g_build_filename (scandir, ent->d_name, NULL);
-
-			if (match(filename, ".*\\.so$") == 0 &&
-				match(filename, ".*\\.dylib$") == 0 &&
-				match(filename, "cfg.*") == 0) {
-				continue;	/* Skip this file */
-			} else {
-				/* Create a symlink from this file to the directory ~/.pcsxr/plugin */
-				linkname = g_build_filename (getenv("HOME"), PLUGINS_DIR, ent->d_name, NULL);
-				symlink(filename, linkname);
-
-				/* If it's a config tool, make one in the cfg dir as well.
-				   This allows plugins with retarded cfg finding to work :- ) */
-				if (match(filename, "cfg.*") == 1) {
-					linkname = g_build_filename (getenv("HOME"), PLUGINS_CFG_DIR, ent->d_name, NULL);
-					symlink(filename, linkname);
-				}
-				g_free (linkname);
-			}
-			g_free (filename);
-		}
-		closedir(dir);
-	}
-}
-
-static void ScanBios(gchar* scandir) {
-	// scan for bioses
-	DIR *dir;
-	struct dirent *ent;
-
-	gchar *linkname;
-	gchar *filename;
-
-	/* Any bioses found will be symlinked to the following directory */
-	dir = opendir(scandir);
-	if (dir != NULL) {
-		while ((ent = readdir(dir)) != NULL) {
-			filename = g_build_filename(scandir, ent->d_name, NULL);
-
-			if (match(filename, ".*\\.bin$") == 0 &&
-				match(filename, ".*\\.BIN$") == 0) {
-				continue;	/* Skip this file */
-			} else {
-				/* Create a symlink from this file to the directory ~/.pcsxr/plugin */
-				linkname = g_build_filename(getenv("HOME"), BIOS_DIR, ent->d_name, NULL);
-				symlink(filename, linkname);
-
-				g_free(linkname);
-			}
-			g_free(filename);
-		}
-		closedir(dir);
-	}
-}
-
-static void CheckSymlinksInPath(char* dotdir) {
-	DIR *dir;
-	struct dirent *ent;
-	struct stat stbuf;
-	gchar *linkname;
-
-	dir = opendir(dotdir);
-	if (dir == NULL) {
-		SysMessage(_("Could not open directory: '%s'\n"), dotdir);
-		return;
-	}
-
-	/* Check for any bad links in the directory. If the remote
-	   file no longer exists, remove the link */
-	while ((ent = readdir(dir)) != NULL) {
-		linkname = g_strconcat (dotdir, ent->d_name, NULL);
-
-		if (stat(linkname, &stbuf) == -1) {
-			/* File link is bad, remove it */
-			unlink(linkname);
-		}
-		g_free (linkname);
-	}
-	closedir(dir);
-}
-
-static void ScanAllPlugins (void) {
-	gchar *currentdir;
-
-	// scan some default locations to find plugins
-	ScanPlugins("/usr/lib/games/psemu/");
-	ScanPlugins("/usr/lib/games/psemu/lib/");
-	ScanPlugins("/usr/lib/games/psemu/config/");
-	ScanPlugins("/usr/local/lib/games/psemu/lib/");
-	ScanPlugins("/usr/local/lib/games/psemu/config/");
-	ScanPlugins("/usr/local/lib/games/psemu/");
-	ScanPlugins("/usr/lib64/games/psemu/");
-	ScanPlugins("/usr/lib64/games/psemu/lib/");
-	ScanPlugins("/usr/lib64/games/psemu/config/");
-	ScanPlugins("/usr/local/lib64/games/psemu/lib/");
-	ScanPlugins("/usr/local/lib64/games/psemu/config/");
-	ScanPlugins("/usr/local/lib64/games/psemu/");
-	ScanPlugins("/usr/lib32/games/psemu/");
-	ScanPlugins("/usr/lib32/games/psemu/lib/");
-	ScanPlugins("/usr/lib32/games/psemu/config/");
-	ScanPlugins("/usr/local/lib32/games/psemu/lib/");
-	ScanPlugins("/usr/local/lib32/games/psemu/config/");
-	ScanPlugins("/usr/local/lib32/games/psemu/");
-	ScanPlugins(DEF_PLUGIN_DIR);
-	ScanPlugins(DEF_PLUGIN_DIR "/lib");
-	ScanPlugins(DEF_PLUGIN_DIR "/lib64");
-	ScanPlugins(DEF_PLUGIN_DIR "/lib32");
-	ScanPlugins(DEF_PLUGIN_DIR "/config");
-
-	// scan some default locations to find bioses
-	ScanBios("/usr/lib/games/psemu");
-	ScanBios("/usr/lib/games/psemu/bios");
-	ScanBios("/usr/lib64/games/psemu");
-	ScanBios("/usr/lib64/games/psemu/bios");
-	ScanBios("/usr/lib32/games/psemu");
-	ScanBios("/usr/lib32/games/psemu/bios");
-	ScanBios("/usr/share/psemu");
-	ScanBios("/usr/share/psemu/bios");
-	ScanBios("/usr/share/pcsxr");
-	ScanBios("/usr/share/pcsxr/bios");
-	ScanBios("/usr/local/lib/games/psemu");
-	ScanBios("/usr/local/lib/games/psemu/bios");
-	ScanBios("/usr/local/lib64/games/psemu");
-	ScanBios("/usr/local/lib64/games/psemu/bios");
-	ScanBios("/usr/local/lib32/games/psemu");
-	ScanBios("/usr/local/lib32/games/psemu/bios");
-	ScanBios("/usr/local/share/psemu");
-	ScanBios("/usr/local/share/psemu/bios");
-	ScanBios("/usr/local/share/pcsxr");
-	ScanBios("/usr/local/share/pcsxr/bios");
-	ScanBios(PSEMU_DATA_DIR);
-	ScanBios(PSEMU_DATA_DIR "/bios");
-
-	currentdir = g_strconcat(getenv("HOME"), "/.psemu-plugins/", NULL);
-	ScanPlugins(currentdir);
-	g_free(currentdir);
-
-	currentdir = g_strconcat(getenv("HOME"), "/.psemu/", NULL);
-	ScanPlugins(currentdir);
-	g_free(currentdir);
-
-	// Check for bad links in ~/.pcsxr/plugins/
-	currentdir = g_build_filename(getenv("HOME"), PLUGINS_DIR, NULL);
-	CheckSymlinksInPath(currentdir);
-	g_free(currentdir);
-
-	// Check for bad links in ~/.pcsxr/plugins/cfg
-	currentdir = g_build_filename(getenv("HOME"), PLUGINS_CFG_DIR, NULL);
-	CheckSymlinksInPath(currentdir);
-	g_free(currentdir);
-
-	// Check for bad links in ~/.pcsxr/bios
-	currentdir = g_build_filename(getenv("HOME"), BIOS_DIR, NULL);
-	CheckSymlinksInPath(currentdir);
-	g_free(currentdir);
 }
 
 // Set the default plugin name
@@ -285,7 +114,12 @@ int main(int argc, char *argv[]) {
 	textdomain (GETTEXT_PACKAGE);
 #endif
 
+    getcwd(curWorkDir, PATH_MAX);
+
 	memset(&Config, 0, sizeof(PcsxConfig));
+
+    sprintf(Config.PluginsDir, "%s%s", curWorkDir, PLUGINS_DIR);
+    sprintf(Config.BiosDir, "%s%s", curWorkDir, BIOS_DIR);
 
 	// what is the name of the config file?
 	// it may be redefined by -cfg on the command line
@@ -358,7 +192,6 @@ int main(int argc, char *argv[]) {
 	if (UseGui) gtk_init(&argc, &argv);
 
 	CheckSubDir();
-	ScanAllPlugins();
 
 	// try to load config
 	// if the config file doesn't exist
@@ -370,14 +203,6 @@ int main(int argc, char *argv[]) {
 
 		// Uh oh, no config file found, use some defaults
 		Config.PsxAuto = 1;
-
-		gchar *str_bios_dir = g_strconcat(getenv("HOME"), BIOS_DIR, NULL);
-		strcpy(Config.BiosDir, str_bios_dir);
-		g_free(str_bios_dir);
-
-		gchar *str_plugin_dir = g_strconcat(getenv("HOME"), PLUGINS_DIR, NULL);
-		strcpy(Config.PluginsDir, str_plugin_dir);
-		g_free(str_plugin_dir);
 
 		// Update available plugins, but not GUI
 		UpdatePluginsBIOS();
@@ -402,15 +227,13 @@ int main(int argc, char *argv[]) {
 		SaveConfig();
 	}
 
-	gchar *str_patches_dir = g_strconcat(getenv("HOME"), PATCHES_DIR, NULL);
+	gchar *str_patches_dir = g_strconcat(curWorkDir, PATCHES_DIR, NULL);
 	strcpy(Config.PatchesDir,  str_patches_dir);
 	g_free(str_patches_dir);
 
 	// switch to plugin dotdir
 	// this lets plugins work without modification!
-	gchar *plugin_default_dir = g_build_filename(getenv("HOME"), PLUGINS_DIR, NULL);
-	chdir(plugin_default_dir);
-	g_free(plugin_default_dir);
+	chdir(Config.PluginsDir);
 
 	if (UseGui && runcd != RUN_CD) SetIsoFile(NULL);
 

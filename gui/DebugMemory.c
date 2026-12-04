@@ -201,7 +201,7 @@ static void MemView_Dump() {
 				"_Cancel", GTK_RESPONSE_CANCEL,
 				"_Save", GTK_RESPONSE_ACCEPT, NULL);
 
-			gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file_chooser), getenv("HOME"));
+			gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file_chooser), curWorkDir);
 
 			if (gtk_dialog_run(GTK_DIALOG(file_chooser)) == GTK_RESPONSE_ACCEPT) {
 				gchar *file = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));

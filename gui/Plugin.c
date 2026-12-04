@@ -348,10 +348,6 @@ int _OpenPlugins() {
 	if (Config.UseNet && !NetOpened) {
 		netInfo info;
 		char path[MAXPATHLEN];
-		char dotdir[MAXPATHLEN];
-
-		strncpy(dotdir, getenv("HOME"), MAXPATHLEN-100);
-		strcat(dotdir, "/.pcsxr/plugins/");
 
 		strcpy(info.EmuName, "PCSXR " PACKAGE_VERSION);
 		strncpy(info.CdromID, CdromId, 9);
@@ -365,11 +361,11 @@ int _OpenPlugins() {
 		strcpy(info.BIOSpath, path);
 		strcpy(info.MCD1path, Config.Mcd1);
 		strcpy(info.MCD2path, Config.Mcd2);
-		sprintf(path, "%s%s", dotdir, Config.Gpu);
+		sprintf(path, "%s%s", Config.PluginsDir, Config.Gpu);
 		strcpy(info.GPUpath, path);
-		sprintf(path, "%s%s", dotdir, Config.Spu);
+		sprintf(path, "%s%s", Config.PluginsDir, Config.Spu);
 		strcpy(info.SPUpath, path);
-		sprintf(path, "%s%s", dotdir, Config.Cdr);
+		sprintf(path, "%s%s", Config.PluginsDir, Config.Cdr);
 		strcpy(info.CDRpath, path);
 		NET_setInfo(&info);
 
