@@ -731,6 +731,7 @@ static gchar *Open_Iso_Proc() {
 	gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER (chooser), current_folder);
 
 	psxfilter = gtk_file_filter_new();
+	gtk_file_filter_add_pattern(psxfilter, "*.toc");
 	gtk_file_filter_add_pattern(psxfilter, "*.bin");
 	gtk_file_filter_add_pattern(psxfilter, "*.img");
 	gtk_file_filter_add_pattern(psxfilter, "*.mdf");
@@ -738,6 +739,7 @@ static gchar *Open_Iso_Proc() {
 	gtk_file_filter_add_pattern(psxfilter, "*.cue");
 	gtk_file_filter_add_pattern(psxfilter, "*.pbp");
 	gtk_file_filter_add_pattern(psxfilter, "*.cbn");
+	gtk_file_filter_add_pattern(psxfilter, "*.TOC");
 	gtk_file_filter_add_pattern(psxfilter, "*.BIN");
 	gtk_file_filter_add_pattern(psxfilter, "*.IMG");
 	gtk_file_filter_add_pattern(psxfilter, "*.MDF");
@@ -746,7 +748,7 @@ static gchar *Open_Iso_Proc() {
 	gtk_file_filter_add_pattern(psxfilter, "*.PBP");
 	gtk_file_filter_add_pattern(psxfilter, "*.CBN");
 	gtk_file_filter_add_pattern(psxfilter, "*.ecm");
-	gtk_file_filter_set_name(psxfilter, _("PSX Image Files (*.bin, *.img, *.mdf, *.iso, *.ecm, *.cue, *.pbp, *.cbn)"));
+	gtk_file_filter_set_name(psxfilter, _("PSX Image Files (*.toc, *.bin, *.img, *.mdf, *.iso, *.ecm, *.cue, *.pbp, *.cbn)"));
 	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER (chooser), psxfilter);
 
 	allfilter = gtk_file_filter_new();
