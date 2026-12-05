@@ -64,7 +64,6 @@ static unsigned char cdbuffer[CD_FRAMESIZE_RAW];
 static unsigned char subbuffer[SUB_FRAMESIZE];
 
 static boolean playing = FALSE;
-static boolean cddaBigEndian = FALSE;
 static unsigned int cddaCurPos = 0;
 
 /* Frame offset into CD image where pregap data would be found if it was there.
@@ -444,7 +443,6 @@ static int parsetoc(const char *isofile) {
 		*(ptr + 1) = 0;
 
 	memset(&ti, 0, sizeof(ti));
-	cddaBigEndian = TRUE; // cdrdao uses big-endian for CD Audio
 
 	sector_size = CD_FRAMESIZE_RAW;
 	sector_offs = 2 * 75;
@@ -1746,7 +1744,6 @@ static long CALLBACK ISOopen(void) {
 
 	SysPrintf(_("Loaded CD Image: %s"), GetIsoFile());
 
-	cddaBigEndian = FALSE;
 	subChanMixed = FALSE;
 	subChanRaw = FALSE;
 	pregapOffset = 0;
@@ -2088,7 +2085,7 @@ long CALLBACK ISOreadCDDA(unsigned char m, unsigned char s, unsigned char f, uns
 		return -1;
 	}
 
-	if (Config.Cdda == CDDA_ENABLED_BE || cddaBigEndian) {
+	if (Config.Cdda == CDDA_ENABLED_BE) {
 		int i;
 		unsigned char tmp;
 
