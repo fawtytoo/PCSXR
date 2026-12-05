@@ -22,7 +22,7 @@ extern int errno;
 int ExecCfg(const char *arg, int f) {
 	char cfg[512];
 
-	strcpy(cfg, "cfg/cfgDFNet");
+	strcpy(cfg, "./cfgDFNet");
 	strcat(cfg, " ");
 	strcat(cfg, arg);
 
@@ -102,7 +102,7 @@ void OnWaitDlg_Abort(int num) {
 void sockCreateWaitDlg() {
 	signal(SIGUSR2, OnWaitDlg_Abort);
 	if ((cfgpid = fork()) == 0) {
-		execl("cfg/cfgDFNet", "cfgDFNet", "wait", NULL);
+		execl("./cfgDFNet", "cfgDFNet", "wait", NULL);
 		exit(0);
 	}
 	usleep(100000);
