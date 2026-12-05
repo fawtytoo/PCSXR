@@ -43,8 +43,7 @@ typedef struct {
 extern PluginConf GpuConfS;
 extern PluginConf SpuConfS;
 extern PluginConf CdrConfS;
-extern PluginConf Pad1ConfS;
-extern PluginConf Pad2ConfS;
+extern PluginConf PadConfS;
 extern PluginConf NetConfS;
 #ifdef ENABLE_SIO1API
 extern PluginConf Sio1ConfS;

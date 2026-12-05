@@ -34,10 +34,8 @@
 #include "../libpcsxcore/plugins.h"
 
 static void OnConf_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data);
-static void OnConfConf_Pad1About(GtkWidget *widget, gpointer user_data);
-static void OnConfConf_Pad2About(GtkWidget *widget, gpointer user_data);
-static void OnConfConf_Pad1Conf(GtkWidget *widget, gpointer user_data);
-static void OnConfConf_Pad2Conf(GtkWidget *widget, gpointer user_data);
+static void OnConfConf_PadAbout(GtkWidget *widget, gpointer user_data);
+static void OnConfConf_PadConf(GtkWidget *widget, gpointer user_data);
 static void OnNet_Conf(GtkWidget *widget, gpointer user_data);
 static void OnNet_About(GtkWidget *widget, gpointer user_data);
 static void on_configure_plugin(GtkWidget *widget, gpointer user_data);
@@ -57,8 +55,7 @@ GtkWidget *controlwidget = NULL;
 PluginConf GpuConfS;
 PluginConf SpuConfS;
 PluginConf CdrConfS;
-PluginConf Pad1ConfS;
-PluginConf Pad2ConfS;
+PluginConf PadConfS;
 PluginConf NetConfS;
 #ifdef ENABLE_SIO1API
 PluginConf Sio1ConfS;
@@ -117,14 +114,9 @@ void ConfigurePlugins() {
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(on_configure_plugin), GINT_TO_POINTER(PSE_LT_SPU), NULL, G_CONNECT_AFTER);
 
-	/* ADB TODO Does pad 1 and 2 need to be different? */
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfPad1"));
+	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfPad"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
-						  G_CALLBACK(OnConfConf_Pad1Conf), builder, NULL, G_CONNECT_AFTER);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfPad2"));
-	g_signal_connect_data(G_OBJECT(widget), "clicked",
-			G_CALLBACK(OnConfConf_Pad2Conf), builder, NULL, G_CONNECT_AFTER);
+			G_CALLBACK(OnConfConf_PadConf), builder, NULL, G_CONNECT_AFTER);
 
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfCdr"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
@@ -151,13 +143,9 @@ void ConfigurePlugins() {
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(on_about_plugin), GINT_TO_POINTER(PSE_LT_SPU), NULL, G_CONNECT_AFTER);
 
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutPad1"));
+	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutPad"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
-			G_CALLBACK(OnConfConf_Pad1About), builder, NULL, G_CONNECT_AFTER);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutPad2"));
-	g_signal_connect_data(G_OBJECT(widget), "clicked",
-			G_CALLBACK(OnConfConf_Pad2About), builder, NULL, G_CONNECT_AFTER);
+			G_CALLBACK(OnConfConf_PadAbout), builder, NULL, G_CONNECT_AFTER);
 
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutCdr"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
@@ -301,8 +289,7 @@ void OnConf_Pad() {
 	PADconfigure conf;
 	char Plugin[MAXPATHLEN];
 
-	// PAD 1
-	sprintf(Plugin, "%s/%s", Config.PluginsDir, Config.Pad1);
+	sprintf(Plugin, "%s/%s", Config.PluginsDir, Config.Pad);
 	drv = SysLoadLibrary(Plugin);
 	if (drv == NULL) { printf("Error with file %s\n", Plugin); return; }
 
@@ -316,22 +303,6 @@ void OnConf_Pad() {
 		SysInfoMessage (_("No configuration required"), _("This plugin doesn't need to be configured."));
 
 	SysCloseLibrary(drv);
-
-	// PAD 2
-	if (strcmp(Config.Pad1, Config.Pad2) != 0) {
-		sprintf(Plugin, "%s/%s", Config.PluginsDir, Config.Pad2);
-		drv = SysLoadLibrary(Plugin);
-		if (drv == NULL) { printf("Error with file %s\n", Plugin); return; }
-
-		while (gtk_events_pending()) gtk_main_iteration();
-
-		conf = (PADconfigure)SysLoadSym(drv, "PADconfigure");
-		if (conf != NULL) {
-			conf();
-		}
-
-		SysCloseLibrary(drv);
-	}
 }
 
 static int all_config_set() {
@@ -343,8 +314,7 @@ static int all_config_set() {
 #ifdef ENABLE_SIO1API
 		(strlen(Config.Sio1) != 0) &&
 #endif
-		(strlen(Config.Pad1) != 0) &&
-		(strlen(Config.Pad2) != 0))
+		(strlen(Config.Pad) != 0))
 		retval = TRUE;
 	else
 		retval = FALSE;
@@ -427,20 +397,12 @@ static void on_about_plugin(GtkWidget *widget, gpointer user_data) {
 	}
 }
 
-static void OnConfConf_Pad1About(GtkWidget *widget, gpointer user_data) {
-	ConfPlugin(PADabout, Pad1ConfS, Config.Pad1, "PADabout", ConfDlg);
+static void OnConfConf_PadAbout(GtkWidget *widget, gpointer user_data) {
+	ConfPlugin(PADabout, PadConfS, Config.Pad, "PADabout", ConfDlg);
 }
 
-static void OnConfConf_Pad2About(GtkWidget *widget, gpointer user_data) {
-	ConfPlugin(PADabout, Pad2ConfS, Config.Pad2, "PADabout", ConfDlg);
-}
-
-static void OnConfConf_Pad1Conf(GtkWidget *widget, gpointer user_data) {
-	ConfPlugin(PADabout, Pad1ConfS, Config.Pad1, "PADconfigure", ConfDlg);
-}
-
-static void OnConfConf_Pad2Conf(GtkWidget *widget, gpointer user_data) {
-	ConfPlugin(PADabout, Pad2ConfS, Config.Pad2, "PADconfigure", ConfDlg);
+static void OnConfConf_PadConf(GtkWidget *widget, gpointer user_data) {
+	ConfPlugin(PADabout, PadConfS, Config.Pad, "PADconfigure", ConfDlg);
 }
 
 static void OnNet_Conf(GtkWidget *widget, gpointer user_data) {
@@ -458,8 +420,7 @@ void OnConf_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data) {
 #ifdef ENABLE_SIO1API
 	GetComboText(Sio1ConfS.Combo, Sio1ConfS.plist, Config.Sio1);
 #endif
-	GetComboText(Pad1ConfS.Combo, Pad1ConfS.plist, Config.Pad1);
-	GetComboText(Pad2ConfS.Combo, Pad2ConfS.plist, Config.Pad2);
+	GetComboText(PadConfS.Combo, PadConfS.plist, Config.Pad);
 	GetComboText(BiosConfS.Combo, BiosConfS.plist, Config.Bios);
 
 	SaveConfig();
@@ -553,8 +514,7 @@ int plugins_configured() {
 #ifdef ENABLE_SIO1API
 	if (plugin_is_available (Config.Sio1) == FALSE) { Config.Sio1[0] = '\0'; return FALSE; }
 #endif
-	if (plugin_is_available (Config.Pad1) == FALSE) { Config.Pad1[0] = '\0'; return FALSE; }
-	if (plugin_is_available (Config.Pad2) == FALSE) { Config.Pad2[0] = '\0'; return FALSE; }
+	if (plugin_is_available (Config.Pad) == FALSE) { Config.Pad[0] = '\0'; return FALSE; }
 
 	// if everything is happy, return TRUE
 	return TRUE;
@@ -615,8 +575,7 @@ void UpdatePluginsBIOS() {
 #ifdef ENABLE_SIO1API
 	Sio1ConfS.plugins = 0;
 #endif
-	Pad1ConfS.plugins = 0;
-	Pad2ConfS.plugins = 0;
+	PadConfS.plugins = 0;
 	BiosConfS.plugins = 0;
 	GpuConfS.glist  = NULL;
 	SpuConfS.glist  = NULL;
@@ -624,8 +583,7 @@ void UpdatePluginsBIOS() {
 #ifdef ENABLE_SIO1API
 	Sio1ConfS.glist  = NULL;
 #endif
-	Pad1ConfS.glist = NULL;
-	Pad2ConfS.glist = NULL;
+	PadConfS.glist = NULL;
 	BiosConfS.glist = NULL;
 	GpuConfS.plist[0][0]  = '\0';
 	SpuConfS.plist[0][0]  = '\0';
@@ -633,8 +591,7 @@ void UpdatePluginsBIOS() {
 #ifdef ENABLE_SIO1API
 	Sio1ConfS.plist[0][0]  = '\0';
 #endif
-	Pad1ConfS.plist[0][0] = '\0';
-	Pad2ConfS.plist[0][0] = '\0';
+	PadConfS.plist[0][0] = '\0';
 	BiosConfS.plist[0][0] = '\0';
 
 	// Load and get plugin info
@@ -695,15 +652,8 @@ void UpdatePluginsBIOS() {
 			ComboAddPlugin(Gpu);
 		if (type & PSE_LT_SPU)
 			ComboAddPlugin(Spu);
-		if (type & PSE_LT_PAD) {
-			PADquery query = (PADquery)dlsym(Handle, "PADquery");
-			if (query() & 0x1) {
-				ComboAddPlugin(Pad1);
-			}
-			if (query() & 0x2) {
-				ComboAddPlugin(Pad2);
-			}
-		}
+		if (type & PSE_LT_PAD)
+			ComboAddPlugin(Pad);
 		g_free(linkname);
 	}
 	closedir(dir);
@@ -718,8 +668,7 @@ static void UpdatePluginsBIOS_UpdateGUI() {
 	// Populate the plugin combo boxes
 	ConfCreatePConf("Gpu", Gpu);
 	ConfCreatePConf("Spu", Spu);
-	ConfCreatePConf("Pad1", Pad1);
-	ConfCreatePConf("Pad2", Pad2);
+	ConfCreatePConf("Pad", Pad);
 	ConfCreatePConf("Cdr", Cdr);
 #ifdef ENABLE_SIO1API
 	ConfCreatePConf("Sio1", Sio1);

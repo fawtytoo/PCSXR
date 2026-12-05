@@ -254,36 +254,21 @@ typedef void (CALLBACK* PADregisterVibration)(void (CALLBACK *callback)(uint32_t
 typedef void (CALLBACK* PADregisterCursor)(void (CALLBACK *callback)(int, int, int));
 
 // PAD function pointers
-extern PADconfigure        PAD1_configure;
-extern PADabout            PAD1_about;
-extern PADinit             PAD1_init;
-extern PADshutdown         PAD1_shutdown;
-extern PADtest             PAD1_test;
-extern PADopen             PAD1_open;
-extern PADclose            PAD1_close;
-extern PADquery            PAD1_query;
-extern PADreadPort1        PAD1_readPort1;
-extern PADkeypressed       PAD1_keypressed;
-extern PADstartPoll        PAD1_startPoll;
-extern PADpoll             PAD1_poll;
-extern PADsetSensitive     PAD1_setSensitive;
-extern PADregisterVibration PAD1_registerVibration;
-extern PADregisterCursor   PAD1_registerCursor;
-extern PADconfigure        PAD2_configure;
-extern PADabout            PAD2_about;
-extern PADinit             PAD2_init;
-extern PADshutdown         PAD2_shutdown;
-extern PADtest             PAD2_test;
-extern PADopen             PAD2_open;
-extern PADclose            PAD2_close;
-extern PADquery            PAD2_query;
-extern PADreadPort2        PAD2_readPort2;
-extern PADkeypressed       PAD2_keypressed;
-extern PADstartPoll        PAD2_startPoll;
-extern PADpoll             PAD2_poll;
-extern PADsetSensitive     PAD2_setSensitive;
-extern PADregisterVibration PAD2_registerVibration;
-extern PADregisterCursor   PAD2_registerCursor;
+extern PADconfigure        PAD_configure;
+extern PADabout            PAD_about;
+extern PADinit             PAD_init;
+extern PADshutdown         PAD_shutdown;
+extern PADtest             PAD_test;
+extern PADopen             PAD_open;
+extern PADclose            PAD_close;
+extern PADquery            PAD_query;
+extern PADreadPort1        PAD_readPort1;
+extern PADkeypressed       PAD_keypressed;
+extern PADstartPoll        PAD_startPoll;
+extern PADpoll             PAD_poll;
+extern PADsetSensitive     PAD_setSensitive;
+extern PADregisterVibration PAD_registerVibration;
+extern PADregisterCursor   PAD_registerCursor;
 
 // NET Functions
 typedef long (CALLBACK* NETinit)(void);

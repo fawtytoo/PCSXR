@@ -112,8 +112,7 @@ int LoadConfig(PcsxConfig *Conf) {
 #ifdef ENABLE_SIO1API
 	GetValue(data, "Sio1", Config.Sio1);
 #endif
-	GetValue(data, "Pad1", Config.Pad1);
-	GetValue(data, "Pad2", Config.Pad2);
+	GetValue(data, "Pad", Config.Pad);
 	GetValue(data, "Net",  Config.Net);
 	GetValue(data, "Mcd1", Config.Mcd1);
 	GetValue(data, "Mcd2", Config.Mcd2);
@@ -169,8 +168,7 @@ void SaveConfig() {
 	SetValue("Sio1", Config.Sio1);
 #endif
 	SetValue("Net",  Config.Net);
-	SetValue("Pad1", Config.Pad1);
-	SetValue("Pad2", Config.Pad2);
+	SetValue("Pad", Config.Pad);
 	SetValue("Mcd1", Config.Mcd1);
 	SetValue("Mcd2", Config.Mcd2);
 	SetValue("IsoImgDir",  Config.IsoImgDir);

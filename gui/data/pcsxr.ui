@@ -297,17 +297,6 @@
                           </object>
                           <packing>
                             <property name="left-attach">0</property>
-                            <property name="top-attach">4</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkImage" id="image340">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <property name="icon-name">pcsxr-plugin-pad</property>
-                          </object>
-                          <packing>
-                            <property name="left-attach">0</property>
                             <property name="top-attach">3</property>
                           </packing>
                         </child>
@@ -359,25 +348,15 @@
                           </object>
                           <packing>
                             <property name="left-attach">2</property>
-                            <property name="top-attach">4</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkComboBox" id="GtkCombo_Pad2">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                          </object>
-                          <packing>
-                            <property name="left-attach">2</property>
                             <property name="top-attach">3</property>
                           </packing>
                         </child>
                         <child>
-                          <object class="GtkComboBox" id="GtkCombo_Pad1">
+                          <object class="GtkComboBox" id="GtkCombo_Pad">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <accessibility>
-                              <relation type="flows-to" target="btn_ConfPad1"/>
+                              <relation type="flows-to" target="btn_ConfPad"/>
                               <relation type="flows-from" target="btn_AboutSpu"/>
                             </accessibility>
                           </object>
@@ -426,7 +405,7 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="GtkButton" id="btn_AboutPad1">
+                          <object class="GtkButton" id="btn_AboutPad">
                             <property name="visible">True</property>
                             <property name="can-focus">True</property>
                             <property name="receives-default">False</property>
@@ -445,25 +424,6 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="GtkButton" id="btn_AboutPad2">
-                            <property name="visible">True</property>
-                            <property name="can-focus">True</property>
-                            <property name="receives-default">False</property>
-                            <signal name="clicked" handler="OnConfConf_Pad2About" swapped="no"/>
-                            <child>
-                              <object class="GtkImage" id="image320">
-                                <property name="visible">True</property>
-                                <property name="can-focus">False</property>
-                                <property name="stock">gtk-info</property>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="left-attach">4</property>
-                            <property name="top-attach">3</property>
-                          </packing>
-                        </child>
-                        <child>
                           <object class="GtkButton" id="btn_AboutCdr">
                             <property name="visible">True</property>
                             <property name="can-focus">True</property>
@@ -479,7 +439,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">4</property>
-                            <property name="top-attach">4</property>
+                            <property name="top-attach">3</property>
                           </packing>
                         </child>
                         <child>
@@ -498,30 +458,11 @@
                           </object>
                           <packing>
                             <property name="left-attach">3</property>
-                            <property name="top-attach">4</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="btn_ConfPad2">
-                            <property name="visible">True</property>
-                            <property name="can-focus">True</property>
-                            <property name="receives-default">False</property>
-                            <signal name="clicked" handler="OnConfConf_Pad2Conf" swapped="no"/>
-                            <child>
-                              <object class="GtkImage" id="image317">
-                                <property name="visible">True</property>
-                                <property name="can-focus">False</property>
-                                <property name="stock">gtk-preferences</property>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="left-attach">3</property>
                             <property name="top-attach">3</property>
                           </packing>
                         </child>
                         <child>
-                          <object class="GtkButton" id="btn_ConfPad1">
+                          <object class="GtkButton" id="btn_ConfPad">
                             <property name="visible">True</property>
                             <property name="can-focus">True</property>
                             <property name="receives-default">False</property>
@@ -586,24 +527,12 @@
                           <object class="GtkLabel" id="label85">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
-                            <property name="label" translatable="yes">Controller 1:</property>
+                            <property name="label" translatable="yes">Controllers:</property>
                             <property name="xalign">0</property>
                           </object>
                           <packing>
                             <property name="left-attach">1</property>
                             <property name="top-attach">2</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkLabel" id="label87">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <property name="label" translatable="yes">Controller 2:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                          <packing>
-                            <property name="left-attach">1</property>
-                            <property name="top-attach">3</property>
                           </packing>
                         </child>
                         <child>
@@ -615,7 +544,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">1</property>
-                            <property name="top-attach">4</property>
+                            <property name="top-attach">3</property>
                           </packing>
                         </child>
                         <child>
@@ -645,7 +574,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">0</property>
-                            <property name="top-attach">5</property>
+                            <property name="top-attach">4</property>
                           </packing>
                         </child>
                         <child>
@@ -657,7 +586,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">1</property>
-                            <property name="top-attach">5</property>
+                            <property name="top-attach">4</property>
                           </packing>
                         </child>
                         <child>
@@ -667,7 +596,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">2</property>
-                            <property name="top-attach">5</property>
+                            <property name="top-attach">4</property>
                           </packing>
                         </child>
                         <child>
@@ -686,7 +615,7 @@
                           </object>
                           <packing>
                             <property name="left-attach">3</property>
-                            <property name="top-attach">5</property>
+                            <property name="top-attach">4</property>
                           </packing>
                         </child>
                         <child>
@@ -705,8 +634,23 @@
                           </object>
                           <packing>
                             <property name="left-attach">4</property>
-                            <property name="top-attach">5</property>
+                            <property name="top-attach">4</property>
                           </packing>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
                         </child>
                       </object>
                     </child>

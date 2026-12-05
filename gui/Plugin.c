@@ -329,16 +329,12 @@ int _OpenPlugins() {
 	SPU_registerCallback(SPUirq);
 	ret = GPU_open(&gpuDisp, "PCSXR", NULL);
 	if (ret < 0) { SysMessage(_("Error opening GPU plugin!")); return -1; }
-	ret = PAD1_open(&gpuDisp);
-	ret |= PAD1_init(1); // Allow setting to change during run
+	ret = PAD_open(&gpuDisp);
+	ret |= PAD_init(1); // Allow setting to change during run
+	ret |= PAD_init(2); // Allow setting to change during run
 	if (ret < 0) { SysMessage(_("Error opening Controller 1 plugin!")); return -1; }
-	PAD1_registerVibration(GPU_visualVibration);
-	PAD1_registerCursor(GPU_cursor);
-	ret = PAD2_open(&gpuDisp);
-	ret |= PAD2_init(2); // Allow setting to change during run
-	if (ret < 0) { SysMessage(_("Error opening Controller 2 plugin!")); return -1; }
-	PAD2_registerVibration(GPU_visualVibration);
-	PAD2_registerCursor(GPU_cursor);
+	PAD_registerVibration(GPU_visualVibration);
+	PAD_registerCursor(GPU_cursor);
 #ifdef ENABLE_SIO1API
 	ret = SIO1_open(&gpuDisp);
 	if (ret < 0) { SysMessage(_("Error opening SIO1 plugin!")); return -1; }
@@ -356,7 +352,7 @@ int _OpenPlugins() {
 		info.GPU_showScreenPic = GPU_showScreenPic;
 		info.GPU_displayText = GPU_displayText;
 		info.GPU_showScreenPic = GPU_showScreenPic;
-		info.PAD_setSensitive = PAD1_setSensitive;
+		info.PAD_setSensitive = PAD_setSensitive;
 		sprintf(path, "%s%s", Config.BiosDir, Config.Bios);
 		strcpy(info.BIOSpath, path);
 		strcpy(info.MCD1path, Config.Mcd1);
@@ -422,10 +418,8 @@ void ClosePlugins() {
 	if (ret < 0) { SysMessage(_("Error closing CD-ROM plugin!")); return; }
 	ret = SPU_close();
 	if (ret < 0) { SysMessage(_("Error closing SPU plugin!")); return; }
-	ret = PAD1_close();
-	if (ret < 0) { SysMessage(_("Error closing Controller 1 Plugin!")); return; }
-	ret = PAD2_close();
-	if (ret < 0) { SysMessage(_("Error closing Controller 2 plugin!")); return; }
+	ret = PAD_close();
+	if (ret < 0) { SysMessage(_("Error closing Controller plugin!")); return; }
 	ret = GPU_close();
 	if (ret < 0) { SysMessage(_("Error closing GPU plugin!")); return; }
 #ifdef ENABLE_SIO1API

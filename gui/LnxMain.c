@@ -214,8 +214,7 @@ int main(int argc, char *argv[]) {
 #ifdef ENABLE_SIO1API
 		set_default_plugin(Sio1ConfS.plist[0], Config.Sio1);
 #endif
-		set_default_plugin(Pad1ConfS.plist[0], Config.Pad1);
-		set_default_plugin(Pad2ConfS.plist[0], Config.Pad2);
+		set_default_plugin(PadConfS.plist[0], Config.Pad);
 		set_default_plugin(BiosConfS.plist[0], Config.Bios);
 
 		// create & load default memcards if they don't exist
@@ -402,8 +401,7 @@ static void SysDisableScreenSaver() {
 }
 
 void SysUpdate() {
-	PADhandleKey(PAD1_keypressed() );
-	PADhandleKey(PAD2_keypressed() );
+	PADhandleKey(PAD_keypressed() );
 
 	SysDisableScreenSaver();
 }
