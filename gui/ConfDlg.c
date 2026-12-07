@@ -41,7 +41,6 @@ static void OnNet_About(GtkWidget *widget, gpointer user_data);
 static void on_configure_plugin(GtkWidget *widget, gpointer user_data);
 static void on_about_plugin(GtkWidget *widget, gpointer user_data);
 static void UpdatePluginsBIOS_UpdateGUI();
-static void FindNetPlugin();
 
 PSEgetLibType		PSE_getLibType = NULL;
 PSEgetLibVersion	PSE_getLibVersion = NULL;
@@ -49,7 +48,6 @@ PSEgetLibName		PSE_getLibName = NULL;
 
 static GtkBuilder *builder;
 GtkWidget *ConfDlg = NULL;
-GtkWidget *NetDlg = NULL;
 GtkWidget *controlwidget = NULL;
 
 PluginConf GpuConfS;
@@ -135,6 +133,10 @@ void ConfigurePlugins() {
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutSio1"));
 	gtk_widget_set_sensitive(widget, FALSE);
 #endif
+	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfNet"));
+	g_signal_connect_data(G_OBJECT(widget), "clicked",
+			G_CALLBACK(OnNet_Conf), builder, NULL, G_CONNECT_AFTER);
+
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutGpu"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(on_about_plugin), GINT_TO_POINTER(PSE_LT_GPU), NULL, G_CONNECT_AFTER);
@@ -155,49 +157,12 @@ void ConfigurePlugins() {
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(on_about_plugin), (gpointer) PSE_LT_SIO1, NULL, G_CONNECT_AFTER);
 #endif
-
-	g_signal_connect_data(G_OBJECT(ConfDlg), "response",
-			G_CALLBACK(OnConf_Clicked), builder, (GClosureNotify)g_object_unref, G_CONNECT_AFTER);
-}
-
-void OnNet_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data) {
-	GetComboText(NetConfS.Combo, NetConfS.plist, Config.Net);
-	SaveConfig();
-	gtk_widget_destroy(GTK_WIDGET(dialog));
-	NetDlg = NULL;
-}
-
-void OnConf_Net() {
-	GtkWidget *widget;
-
-	if (NetDlg != NULL) {
-		gtk_window_present (GTK_WINDOW (NetDlg));
-		return;
-	}
-
-	builder = gtk_builder_new();
-	if (!gtk_builder_add_from_resource(builder, "/org/pcsxr/gui/pcsxr.ui", NULL)) {
-		g_warning("Error: interface could not be loaded!");
-		return;
-	}
-
-	NetDlg = GTK_WIDGET(gtk_builder_get_object(builder, "NetDlg"));
-	
-	gtk_widget_show (NetDlg);
-
-	FindNetPlugin(builder);
-
-	/* Setup a handler for when Close or Cancel is clicked */
-	g_signal_connect_data(G_OBJECT(NetDlg), "response",
-			G_CALLBACK(OnNet_Clicked), builder, (GClosureNotify)g_object_unref, G_CONNECT_AFTER);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_ConfNet"));
-	g_signal_connect_data(G_OBJECT(widget), "clicked",
-			G_CALLBACK(OnNet_Conf), builder, NULL, G_CONNECT_AFTER);
-
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "btn_AboutNet"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 			G_CALLBACK(OnNet_About), builder, NULL, G_CONNECT_AFTER);
+
+	g_signal_connect_data(G_OBJECT(ConfDlg), "response",
+			G_CALLBACK(OnConf_Clicked), builder, (GClosureNotify)g_object_unref, G_CONNECT_AFTER);
 }
 
 void OnConf_Graphics() {
@@ -421,6 +386,7 @@ void OnConf_Clicked(GtkDialog *dialog, gint arg1, gpointer user_data) {
 	GetComboText(Sio1ConfS.Combo, Sio1ConfS.plist, Config.Sio1);
 #endif
 	GetComboText(PadConfS.Combo, PadConfS.plist, Config.Pad);
+	GetComboText(NetConfS.Combo, NetConfS.plist, Config.Net);
 	GetComboText(BiosConfS.Combo, BiosConfS.plist, Config.Bios);
 
 	SaveConfig();
@@ -576,6 +542,7 @@ void UpdatePluginsBIOS() {
 	Sio1ConfS.plugins = 0;
 #endif
 	PadConfS.plugins = 0;
+	NetConfS.plugins = 0;
 	BiosConfS.plugins = 0;
 	GpuConfS.glist  = NULL;
 	SpuConfS.glist  = NULL;
@@ -584,6 +551,7 @@ void UpdatePluginsBIOS() {
 	Sio1ConfS.glist  = NULL;
 #endif
 	PadConfS.glist = NULL;
+	NetConfS.glist = NULL;
 	BiosConfS.glist = NULL;
 	GpuConfS.plist[0][0]  = '\0';
 	SpuConfS.plist[0][0]  = '\0';
@@ -592,7 +560,13 @@ void UpdatePluginsBIOS() {
 	Sio1ConfS.plist[0][0]  = '\0';
 #endif
 	PadConfS.plist[0][0] = '\0';
+	NetConfS.plist[0][0] = '\0';
 	BiosConfS.plist[0][0] = '\0';
+
+	NetConfS.plugins += 2;
+	strcpy(NetConfS.plist[NetConfS.plugins - 1], "Disabled");
+	strcpy(NetConfS.plist[NetConfS.plugins - 2], "Disabled");
+	NetConfS.glist = g_list_append(NetConfS.glist, NetConfS.plist[NetConfS.plugins - 1]);
 
 	// Load and get plugin info
 	dir = opendir(Config.PluginsDir);
@@ -654,6 +628,8 @@ void UpdatePluginsBIOS() {
 			ComboAddPlugin(Spu);
 		if (type & PSE_LT_PAD)
 			ComboAddPlugin(Pad);
+		if (type & PSE_LT_NET)
+			ComboAddPlugin(Net);
 		g_free(linkname);
 	}
 	closedir(dir);
@@ -673,67 +649,8 @@ static void UpdatePluginsBIOS_UpdateGUI() {
 #ifdef ENABLE_SIO1API
 	ConfCreatePConf("Sio1", Sio1);
 #endif
+	ConfCreatePConf("Net", Net);
 	ConfCreatePConf("Bios", Bios);
-}
-
-static void FindNetPlugin() {
-	DIR *dir;
-	struct dirent *ent;
-	void *Handle;
-	char plugin[MAXPATHLEN],name[MAXPATHLEN];
-
-	NetConfS.plugins  = 0;
-	NetConfS.glist = NULL; 
-
-	NetConfS.plugins += 2;
-	strcpy(NetConfS.plist[NetConfS.plugins - 1], "Disabled");
-	strcpy(NetConfS.plist[NetConfS.plugins - 2], "Disabled");
-	NetConfS.glist = g_list_append(NetConfS.glist, NetConfS.plist[NetConfS.plugins - 1]);
-
-	dir = opendir(Config.PluginsDir);
-	if (dir == NULL)
-		SysMessage(_("Could not open directory: '%s'\n"), Config.PluginsDir);
-	else {
-		/* ADB TODO Replace the following with a function */
-		while ((ent = readdir(dir)) != NULL) {
-			long type, v;
-
-			sprintf(plugin, "%s/%s", Config.PluginsDir, ent->d_name);
-
-			if (strstr(plugin, ".so") == NULL && strstr(plugin, ".dylib") == NULL)
-				continue;
-			Handle = dlopen(plugin, RTLD_NOW);
-			if (Handle == NULL) continue;
-
-			PSE_getLibType = (PSEgetLibType) dlsym(Handle, "PSEgetLibType");
-			if (PSE_getLibType == NULL) {
-				if (strstr(plugin, "net") != NULL) type = PSE_LT_NET;
-				else continue;
-			}
-			else type = PSE_getLibType();
-
-			PSE_getLibName = (PSEgetLibName) dlsym(Handle, "PSEgetLibName");
-			if (PSE_getLibName != NULL) {
-				sprintf(name, "%s", PSE_getLibName());
-				PSE_getLibVersion = (PSEgetLibVersion) dlsym(Handle, "PSEgetLibVersion");
-				if (PSE_getLibVersion != NULL) {
-					char ver[32];
-
-					v = PSE_getLibVersion();
-					sprintf(ver, " %ld.%ld.%ld",v>>16,(v>>8)&0xff,v&0xff);
-					strcat(name, ver);
-				}
-			}
-			else strcpy(name, ent->d_name);
-
-			if (type & PSE_LT_NET) {
-				ComboAddPlugin(Net);
-			}
-		}
-		closedir(dir);
-
-		ConfCreatePConf("Net", Net);
-	}
 }
 
 GtkWidget *CpuDlg;

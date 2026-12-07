@@ -140,8 +140,6 @@ void ResetMenuSlots() {
 		widget = GTK_WIDGET(gtk_builder_get_object(builder, "sio1"));
 		gtk_widget_set_sensitive(widget, FALSE);	
 #endif
-		widget = GTK_WIDGET(gtk_builder_get_object(builder, "net1"));
-		gtk_widget_set_sensitive(widget, TRUE);
 
 		widget = GTK_WIDGET(gtk_builder_get_object(builder, "toolbutton_switchimage"));
 		gtk_widget_set_sensitive(widget, UsingIso());
@@ -183,8 +181,6 @@ void ResetMenuSlots() {
 		widget = GTK_WIDGET(gtk_builder_get_object(builder, "sio1"));
 		gtk_widget_set_sensitive(widget, FALSE);
 #endif
-		widget = GTK_WIDGET(gtk_builder_get_object(builder, "net1"));
-		gtk_widget_set_sensitive(widget, FALSE);
 		widget = GTK_WIDGET(gtk_builder_get_object(builder, "SwitchImage"));
 		gtk_widget_set_sensitive(widget, UsingIso());
 		widget = GTK_WIDGET(gtk_builder_get_object(builder, "toolbutton_switchimage"));
@@ -475,9 +471,6 @@ void StartGui() {
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "memory_cards1"));
 	g_signal_connect_data(G_OBJECT(widget), "activate",
 			G_CALLBACK(OnConf_Mcds), NULL, NULL, G_CONNECT_AFTER);
-	widget = GTK_WIDGET(gtk_builder_get_object(builder, "net1"));
-	g_signal_connect_data(G_OBJECT(widget), "activate",
-			G_CALLBACK(OnConf_Net), NULL, NULL, G_CONNECT_AFTER);
 	widget = GTK_WIDGET(gtk_builder_get_object(builder, "memorydump1"));
 	g_signal_connect_data(G_OBJECT(widget), "activate",
 			G_CALLBACK(RunDebugMemoryDialog), NULL, NULL, G_CONNECT_AFTER);
