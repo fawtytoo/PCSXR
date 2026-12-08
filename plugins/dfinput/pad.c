@@ -100,18 +100,6 @@ long PADshutdown(void) {
 	return PSE_PAD_ERR_SUCCESS;
 }
 
-static pthread_t			ThreadID;
-static volatile uint8_t		TerminateThread = 0;
-
-static void *JoyThread(void *param) {
-	while (!TerminateThread) {
-		CheckJoy();
-		usleep(1000);
-	}
-	pthread_exit(0);
-	return NULL;
-}
-
 long PADopen(unsigned long *Disp) {
 	g.Disp = (Display *)*Disp;
 
@@ -136,15 +124,6 @@ long PADopen(unsigned long *Disp) {
 		InitKeyboard();
 
 		g.KeyLeftOver = 0;
-
-		if (g.cfg.Threaded) {
-			TerminateThread = 0;
-
-			if (pthread_create(&ThreadID, NULL, JoyThread, NULL) != 0) {
-				// thread creation failed, fallback to polling
-				g.cfg.Threaded = 0;
-			}
-		}
 	}
 
 	g.Opened = 1;
@@ -154,11 +133,6 @@ long PADopen(unsigned long *Disp) {
 
 long PADclose(void) {
 	if (g.Opened) {
-		if (g.cfg.Threaded) {
-			TerminateThread = 1;
-			pthread_join(ThreadID, NULL);
-		}
-
 		DestroySDLJoy();
 		DestroyKeyboard();
 #if SDL_VERSION_ATLEAST(2,0,0)
@@ -187,7 +161,7 @@ long PADquery(void) {
 
 static void UpdateInput(void) {
 	int pad;
-	if (!g.cfg.Threaded) CheckJoy();
+	CheckJoy();
 	for(pad = 0; pad < 2; pad++) {
 		if(g.PadState[pad].PadModeSwitch) {
 			g.PadState[pad].PadModeSwitch = 0;

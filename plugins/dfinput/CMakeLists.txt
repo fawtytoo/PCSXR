@@ -34,7 +34,6 @@ else(NOT SDL2_FOUND)
 endif(NOT SDL2_FOUND)
 
 find_package(X11 REQUIRED)
-find_package(Threads REQUIRED)
 
 #defs
 add_definitions(-DLOCALE_DIR="${CMAKE_INSTALL_FULL_DATAROOTDIR}/locale/" -DPSEMU_DATA_DIR="${CMAKE_INSTALL_FULL_DATAROOTDIR}/psemu" -DDEF_PLUGIN_DIR="${CMAKE_INSTALL_FULL_LIBDIR}/games/psemu")
@@ -71,7 +70,7 @@ add_custom_target(dfinput_resource DEPENDS ${RESOURCE_FILE})
 
 include_directories(${CMAKE_SOURCE_DIR}/libpcsxcore ${X11_X11_INCLUDE_PATH})
 add_library(DFInput MODULE ${PLUGIN_SRCS})
-target_link_libraries(DFInput ${SDL_LIBRARY} ${SDL2_LIBRARY} ${X11_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(DFInput ${SDL_LIBRARY} ${SDL2_LIBRARY} ${X11_LIBRARIES})
 
 
 add_executable(cfgDFInput ${GUI_SRCS} ${RESOURCE_FILE})

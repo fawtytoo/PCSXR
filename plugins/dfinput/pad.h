@@ -32,7 +32,6 @@ extern "C" {
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <pthread.h>
 
 #include <SDL.h>
 #include <SDL_joystick.h>
@@ -44,7 +43,6 @@ extern "C" {
 #ifdef _MACOSX
 #include <Carbon/Carbon.h>
 typedef void *Display;
-#define ThreadID ThreadID_MACOSX
 #else
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -177,7 +175,6 @@ typedef struct tagEmuDef2{
 } EMUDEF2;
 
 typedef struct tagConfig {
-	uint8_t			Threaded;
 	uint8_t			HideCursor;
 	uint8_t			PreventScrSaver;
 	PADDEF			PadDef[2];

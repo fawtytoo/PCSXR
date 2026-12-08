@@ -339,10 +339,6 @@ static void OnTypeChanged(GtkWidget *widget, gpointer user_data) {
 	UpdateKeyList();
 }
 
-static void OnThreadedToggled(GtkWidget *widget, gpointer user_data) {
-	g.cfg.Threaded = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
-}
-
 static void OnVisualVibration1Toggled(GtkWidget *widget, gpointer user_data) {
 	g.cfg.PadDef[0].VisualVibration = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
 }
@@ -710,11 +706,6 @@ long PADconfigure() {
 	widget = GTK_WIDGET(gtk_builder_get_object(xml, "btnclose"));
 	g_signal_connect_data(G_OBJECT(widget), "clicked",
 		G_CALLBACK(OnConfigExit), NULL, NULL, G_CONNECT_AFTER);
-
-	widget = GTK_WIDGET(gtk_builder_get_object(xml, "checkmt"));
-	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), g.cfg.Threaded);
-	g_signal_connect_data(G_OBJECT(widget), "toggled",
-		G_CALLBACK(OnThreadedToggled), NULL, NULL, G_CONNECT_AFTER);
 
 	widget = GTK_WIDGET(gtk_builder_get_object(xml, "checkcg"));
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), g.cfg.HideCursor);
