@@ -2340,13 +2340,15 @@ void (*biosA0[256])();
 void (*biosB0[256])();
 void (*biosC0[256])();
 
-#include "sjisfont.h"
+#include "font.h"
+
+static const u8     font_8140[] = {FONT8140};
+static const u8     font_889f[] = {FONT889f};
 
 void psxBiosInit() {
 	u32 base, size;
 	u32 *ptr; 
 	int i;
-	uLongf len;
 
 	for(i = 0; i < 256; i++) {
 		biosA0[i] = NULL;
@@ -2733,10 +2735,8 @@ void psxBiosInit() {
 	psxMu32ref(0x9010) = SWAPu32(0xac20cc00);
 
 	// fonts
-	len = 0x80000 - 0x66000;
-	uncompress((Bytef *)(psxR + 0x66000), &len, font_8140, sizeof(font_8140));
-	len = 0x80000 - 0x69d68;
-	uncompress((Bytef *)(psxR + 0x69d68), &len, font_889f, sizeof(font_889f));
+    memcpy(psxR + 0x66000, font_8140, sizeof(font_8140));
+    memcpy(psxR + 0x69d68, font_889f, sizeof(font_889f));
 
 	// memory size 2 MB
 	psxHu32ref(0x1060) = SWAPu32(0x00000b88);
