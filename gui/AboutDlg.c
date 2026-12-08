@@ -19,8 +19,6 @@
 #include "Linux.h"
 #include <gtk/gtk.h>
 
-#define ABOUT_VERSION "git"
-
 void RunAboutDialog(void) {
 	GtkBuilder *builder;
 	GtkWidget *AboutDlg;
@@ -100,10 +98,7 @@ void RunAboutDialog(void) {
 	AboutDlg = GTK_WIDGET(gtk_builder_get_object(builder, "AboutDlg"));
 
 	gtk_window_set_title(GTK_WINDOW(AboutDlg), _("About"));
-	gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(AboutDlg), "PCSX-Reloaded");
-	gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(AboutDlg), ABOUT_VERSION);
-	gtk_about_dialog_set_website(GTK_ABOUT_DIALOG(AboutDlg), "http://pcsxr.codeplex.com/");
-	gtk_about_dialog_set_website_label(GTK_ABOUT_DIALOG(AboutDlg), "http://pcsxr.codeplex.com/");
+	gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(AboutDlg), PACKAGE_VERSION);
 	gtk_about_dialog_set_authors(GTK_ABOUT_DIALOG(AboutDlg), authors);
 	gtk_about_dialog_set_copyright(GTK_ABOUT_DIALOG(AboutDlg), _(copyright));
 	gtk_about_dialog_set_documenters(GTK_ABOUT_DIALOG(AboutDlg), documenters);

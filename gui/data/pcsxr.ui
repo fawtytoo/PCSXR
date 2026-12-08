@@ -8,7 +8,9 @@
     <property name="modal">True</property>
     <property name="window-position">center-on-parent</property>
     <property name="type-hint">dialog</property>
-    <property name="program-name">pcsxr</property>
+    <property name="program-name">PCSXR</property>
+    <property name="website">https://github.com/fawtytoo/PCSXR</property>
+    <property name="website-label" translatable="yes">github.com/fawtytoo/PCSXR</property>
     <property name="logo-icon-name">image-missing</property>
     <child internal-child="vbox">
       <object class="GtkBox" id="aboutdialog-vbox1">
